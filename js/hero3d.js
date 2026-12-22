@@ -184,6 +184,8 @@
   scene.background = new T.Color(BG);
   scene.fog = new T.FogExp2(BG, 0.022);
   const camera = new T.PerspectiveCamera(40, 1, 0.1, 80);
+  const rest = () => new Promise((r) => setTimeout(r)); // передышка: сцена готовится короткими шагами, страницу в это время можно листать
+  await rest();
   const real = window.STO_REAL3D(T, small); // поверхности, отражения, обработка кадра
   real.film(renderer, 1.12);
 
@@ -260,6 +262,7 @@
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
+  await rest();
   /* ------------------------------------------------------------------
      6. ОТРАЖЕНИЯ: маленькая студия из светящихся панелей
      ------------------------------------------------------------------ */
@@ -281,6 +284,7 @@
     pm.dispose();
   }
 
+  await rest();
   /* ------------------------------------------------------------------
      7. МАТЕРИАЛЫ
      ------------------------------------------------------------------ */
@@ -355,6 +359,7 @@
     tail: new T.MeshStandardMaterial({ color: 0x4a0606, roughness: 0.25, emissive: 0xff1a0a, emissiveIntensity: 1.6, side: T.DoubleSide })
   };
 
+  await rest();
   /* ------------------------------------------------------------------
      8. БОКС: пол, стены, потолок, ворота, подъёмник, стеллаж
      ------------------------------------------------------------------ */
@@ -386,12 +391,14 @@
   const floor = mesh(new T.PlaneGeometry(14, 16), floorMat, scene, 0, 0, 0, false);
   floor.rotation.x = -Math.PI / 2;
   // Двор: тёмный мокрый асфальт
+  await rest();
   const asphalt = real.floor({ w: 24, h: 24, ppm: small ? 20 : 42, tone: 0.42, joints: 99, stains: [[8, 7, 1.3], [15, 11, 1.8], [11, 17, 1.1], [5, 15, 1.4], [18, 5, 1.6]] });
   ['map', 'roughnessMap'].forEach((k) => asphalt[k].repeat.set(3.75, 3.75)); asphalt.bumpMap.repeat.set(90, 90); asphalt.bumpScale = 2; asphalt.envMapIntensity = 0.5;
   const yard = mesh(new T.PlaneGeometry(90, 90), asphalt, scene, 0, -0.015, 0, false);
   yard.rotation.x = -Math.PI / 2;
 
   /* Стены из блоков: снизу тёмная краска, оранжевая линия, выше светлая */
+  await rest();
   const wallMat = real.blockWall({ w: 8, h: WALL_H, ppm: small ? 90 : 200 });
   const outer = std(0x23282e, 0.62, 0.35, { envMapIntensity: 0.6 });
 
@@ -567,6 +574,7 @@
     });
   }
 
+  await rest();
   /* ------------------------------------------------------------------
      9. МАШИНА: готовая модель из js/car-model.js, нос к −Z
      ------------------------------------------------------------------ */
@@ -585,6 +593,7 @@
   box(1.12, 0.62, 0.03, M.under, car, 0, 0.5, -1.13); // переборка между мотором и салоном
   [-1, 1].forEach((s) => box(0.05, 0.1, 1.05, M.under, car, s * 0.5, 0.3, -1.65)); box(1.0, 0.09, 0.08, M.under, car, 0, 0.27, -2.12); // лонжероны
 
+  await rest();
   /* ------------------------------------------------------------------
      10. РАЗБИРАЕМЫЕ УЗЛЫ
          explode: { g, home, off, from, to } — смещение и своя доля времени
@@ -704,6 +713,7 @@
   });
   anchor('oil', car, 0.62, 0.84, -1.5);
 
+  await rest();
   /* ------------------------------------------------------------------
      11. СВЕТ
      ------------------------------------------------------------------ */
@@ -717,7 +727,7 @@
   back.castShadow = !small; back.shadow.mapSize.set(1024, 1024); back.shadow.bias = -0.002; back.shadow.normalBias = 0.05; back.shadow.radius = 6; back.shadow.camera.near = 0.5; back.shadow.camera.far = 14;
   const cool = new T.DirectionalLight(0x9dc0ee, 0.6); cool.position.set(-6, 4, -7); scene.add(cool);
   const yardWarm = new T.PointLight(0xffb27a, 0, 0, 1.6); yardWarm.position.set(4.6, 3.4, -18); scene.add(yardWarm);
-  const yardCool = new T.PointLight(0xccd9ea, 0, 0, 1.6); yardCool.position.set(-4.5, 3, -14); scene.add(yardCool);
+  const yardCool = new T.PointLight(0xccd9ea, 0, 0, 1.6); yardCool.position.set(-4.5, 3, -14); if (!small) scene.add(yardCool); // каждый источник считается на каждой точке экрана: телефону хватает одного фонаря
 
   // Фары: общий прожектор, два конуса света и блики
   const beam = new T.SpotLight(0xffeed2, 0, 22, 0.42, 0.9, 1.3);
@@ -755,6 +765,7 @@
   }) });
   const blob = new T.Mesh(new T.PlaneGeometry(2.5, 5.4), blobMat); blob.rotation.x = -Math.PI / 2; blob.position.y = 0.006; scene.add(blob);
 
+  await rest();
   /* ------------------------------------------------------------------
      12. СКАНЕР, ПЫЛЬ, ИСКРЫ
      ------------------------------------------------------------------ */
@@ -786,7 +797,7 @@
   sparkGeo.setAttribute('color', new T.BufferAttribute(sparkCol, 3));
   const sparkLines = new T.LineSegments(sparkGeo, new T.LineBasicMaterial(additive({ vertexColors: true })));
   sparkLines.frustumCulled = false; scene.add(sparkLines);
-  const sparkLight = new T.PointLight(0xffa04a, 0, 5, 1.8); scene.add(sparkLight);
+  const sparkLight = new T.PointLight(0xffa04a, 0, 5, 1.8); if (!small) scene.add(sparkLight); // на телефоне искры светятся сами, но не освещают детали
   const sparkGlow = new T.Sprite(new T.SpriteMaterial(additive({ map: glowTex, color: 0xffb060 }))); scene.add(sparkGlow);
   const sparkFrom = new T.Object3D(); sparkFrom.position.set(0.19, 0.1, -0.24); engine.add(sparkFrom); // точка сварки на блоке
   const sparkAt = new T.Vector3();
@@ -818,6 +829,7 @@
     sparkGlow.position.copy(sparkAt); sparkGlow.scale.setScalar(0.001 + flick * 0.55);
   }
 
+  await rest();
   /* ------------------------------------------------------------------
      13. HTML-ВЫНОСКИ: подпись держится за точку на детали
      ------------------------------------------------------------------ */
@@ -927,13 +939,23 @@
      15. ЦИКЛ ОТРИСОВКИ: работает, только пока сцена видна
      ------------------------------------------------------------------ */
   function resize() {
-    W = story.clientWidth; H = canvas.clientHeight || window.innerHeight;
+    const w = story.clientWidth, h = canvas.clientHeight || window.innerHeight;
+    if (w === W && h === H) return; // адресная строка телефона шлёт resize, хотя сцена того же размера
+    W = w; H = h;
     renderer.setSize(W, H, false); out.setSize(W, H);
     callouts.forEach((c) => { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; });
   }
-  let time = 0;
+  let time = 0, posed = '', viewed = '', tick = 0;
   function frame(dt) {
-    time += dt;
+    const pose = [S.carZ, S.lift, S.arms, S.hood, S.explode, S.wheels, S.swap, S.gateIn, S.gateOut].map((n) => n.toFixed(4)).join();
+    const view = pose + [S.px, S.py, S.pz, S.tx, S.ty, S.tz, S.fov, S.lamps, S.head, S.clean, S.scanY, S.scanOn, W, H].map((n) => n.toFixed(4)).join();
+    const still = view === viewed && S.sparks < 0.01; viewed = view; tick++; time += dt;
+    if (small && dt) {
+      out.pace(!still);
+      if (still && tick % 3) return; // экран не листают: 20 кадров в секунду хватает пылинкам, телефон не греется
+    }
+    // Тени пересчитываем, только когда что-то сдвинулось, на телефоне через кадр
+    if (pose !== posed && (!small || !dt || tick % 2)) { posed = pose; renderer.shadowMap.needsUpdate = true; }
     applyState(time);
     updateSparks(dt);
     if (dt) {
@@ -950,16 +972,32 @@
 
   /* Отражения: снимаем саму мастерскую с включёнными лампами и отдаём её краске,
      стёклам, хрому и дискам. Машина и свечение фар в снимок не попадают */
-  await real.warm(renderer, scene, camera);
   {
-    M.lamp.emissiveIntensity = 14; M.shade.emissiveIntensity = 6; key.intensity = 90; back.intensity = 50; hemi.intensity = 0.7;
-    const env = real.capture(renderer, scene, [0, 1.15, -0.4], [car, scan, blob, sparkLines, sparkGlow]);
+    const now = { ...S };
+    real.batch(scene, 5, (k) => {
+      const q = k / 4; Object.assign(S, { gateIn: q, gateOut: q, carZ: lerp(CAR_START, CAR_END, q), arms: q, lift: q, hood: q, explode: q, wheels: q, swap: q, scanY: 1.75 - q, scanOn: q });
+      applyState(0);
+    }, [...Object.values(anchors), sparkFrom]);
+    Object.assign(S, now); applyState(0);
+    // Пол и стены рисуем последними: то, что закрыто машиной и подъёмником, видеокарта уже не считает
+    scene.traverse((o) => { if (o.isMesh && !o.material.transparent && o.material.map && o.material.roughnessMap) o.renderOrder = 1; });
+  }
+  await rest();
+  await real.warm(renderer, scene, camera);
+  renderer.shadowMap.autoUpdate = false;
+  await real.prime(renderer, scene, camera, rest);
+  {
+    M.lamp.emissiveIntensity = 14; M.shade.emissiveIntensity = 6; key.intensity = 90; back.intensity = 50; hemi.intensity = 0.7; beam.intensity = 0;
+    // Прожектор фар не прячем, а гасим: от числа источников зависят шейдеры, и все они собирались бы заново
+    const env = real.capture(renderer, scene, [0, 1.15, -0.4], [...car.children.filter((o) => !o.isLight), scan, blob, sparkLines, sparkGlow]);
     scene.environment = env; // всё остальное тоже освещено этой же мастерской
     mirrored.forEach(([m]) => { m.envMap = env; m.needsUpdate = true; });
   }
+  await rest();
   out = await real.pipeline(renderer, scene, camera, { bloom: [0.3, 0.6, 1.1] });
 
-  resize();
+  await rest();
+  resize(); posed = '';
   if (reduced) {
     frame(0); // один неподвижный кадр
     window.addEventListener('resize', () => { resize(); frame(0); });

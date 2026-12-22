@@ -123,13 +123,62 @@ window.STO_REAL3D = function (T, small) {
      3. ОТРАЖЕНИЯ: снимок сцены вокруг точки. hide — что не должно попасть в снимок
      ------------------------------------------------------------------ */
   function capture(renderer, scene, at, hide, blur = 0) {
-    const pm = new T.PMREMGenerator(renderer), was = hide.map((o) => o.visible), keep = scene.position.clone(), fog = scene.fog;
-    hide.forEach((o) => { o.visible = false; }); scene.position.set(-at[0], -at[1], -at[2]); scene.fog = null;
+    const pm = new T.PMREMGenerator(renderer), was = hide.map((o) => o.visible), keep = scene.position.clone(), fog = scene.fog, haze = fog && { density: fog.density, near: fog.near, far: fog.far };
+    hide.forEach((o) => { o.visible = false; }); scene.position.set(-at[0], -at[1], -at[2]);
+    if (fog) { if (fog.isFogExp2) fog.density = 0; else { fog.near = 1e5; fog.far = 1e6; } } // туман не убираем, а разрежаем: без него все шейдеры собирались бы заново
     scene.updateMatrixWorld(true);
     const env = pm.fromScene(scene, blur, 0.05, 60).texture;
-    scene.position.copy(keep); scene.fog = fog; hide.forEach((o, i) => { o.visible = was[i]; }); scene.updateMatrixWorld(true);
+    scene.position.copy(keep); if (fog) { if (fog.isFogExp2) fog.density = haze.density; else { fog.near = haze.near; fog.far = haze.far; } } hide.forEach((o, i) => { o.visible = was[i]; }); scene.updateMatrixWorld(true);
     pm.dispose();
     return env;
+  }
+
+  /* ------------------------------------------------------------------
+     СКЛЕЙКА: сотни мелких деталей, которые не двигаются друг относительно друга, становятся единицами.
+     Картинка та же, а телефону не нужно отдавать видеокарте каждый болт отдельно.
+     pose(k) ставит сцену в k-ю позу из poses: всё, что при этом сдвинулось или исчезло, остаётся живым.
+     keep — детали, на которые ссылается остальной код
+     ------------------------------------------------------------------ */
+  function batch(scene, poses, pose, keep) {
+    const live = new Set(keep), first = new Map(), snap = (o) => o.position.toArray().concat(o.quaternion.toArray(), o.scale.toArray(), +o.visible);
+    for (let k = 0; k < poses; k++) {
+      pose(k);
+      scene.traverse((o) => { const now = snap(o), was = first.get(o); if (!was) first.set(o, now); else if (now.some((v, i) => Math.abs(v - was[i]) > 1e-6)) live.add(o); });
+    }
+    pose(0); scene.updateMatrixWorld(true);
+    const sets = new Map();
+    scene.traverse((o) => {
+      const m = o.material;
+      if (!o.isMesh || o.isInstancedMesh || o.children.length || live.has(o) || Array.isArray(m) || m.transparent || !o.visible) return;
+      if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) return; // пыль на кузове привязана к координатам детали
+      let root = o.parent, shown = true;
+      while (root !== scene && !live.has(root)) { shown = shown && root.visible; root = root.parent; }
+      if (!shown) return;
+      const names = Object.keys(o.geometry.attributes).filter((n) => n !== 'uv' || m.map || m.bumpMap || m.normalMap || m.roughnessMap).sort();
+      const key = [root.uuid, m.uuid, o.castShadow, o.receiveShadow, o.renderOrder, names].join('|');
+      if (!sets.has(key)) sets.set(key, { root, names, list: [] });
+      sets.get(key).list.push(o);
+    });
+    sets.forEach(({ root, names, list }) => {
+      if (list.length < 2) return;
+      const inv = root.matrixWorld.clone().invert(), parts = list.map((o) => { const mx = inv.clone().multiply(o.matrixWorld); return { g: o.geometry.clone().applyMatrix4(mx), flip: mx.determinant() < 0 }; });
+      const total = parts.reduce((s, p) => s + p.g.attributes.position.count, 0), out = new T.BufferGeometry(), idx = [];
+      names.forEach((n) => {
+        const size = parts[0].g.attributes[n].itemSize, arr = new Float32Array(total * size); let at = 0;
+        parts.forEach((p) => { const a = p.g.attributes[n]; for (let i = 0; i < a.count; i++) for (let c = 0; c < size; c++) arr[at++] = a.getComponent(i, c); });
+        out.setAttribute(n, new T.BufferAttribute(arr, size));
+      });
+      let base = 0;
+      parts.forEach(({ g, flip }) => {
+        const n = g.attributes.position.count, ix = g.index, count = ix ? ix.count : n, get = (i) => base + (ix ? ix.getX(i) : i);
+        for (let i = 0; i < count; i += 3) idx.push(get(i), get(i + (flip ? 2 : 1)), get(i + (flip ? 1 : 2)));
+        base += n;
+      });
+      out.setIndex(idx);
+      const o = list[0], mesh = new T.Mesh(out, o.material);
+      mesh.castShadow = o.castShadow; mesh.receiveShadow = o.receiveShadow; mesh.renderOrder = o.renderOrder;
+      list.forEach((q) => q.parent.remove(q)); root.add(mesh);
+    });
   }
 
   /* Плёнка: яркое мягко уходит в белый, а насыщенные цвета (оранжевая краска) не розовеют.
@@ -154,13 +203,42 @@ window.STO_REAL3D = function (T, small) {
     if (small) await renderer.compileAsync(scene, camera); // без обработки кадр идёт прямо на экран
   }
 
+  /* Текстуры и детали уходят в видеокарту порциями, с передышкой между ними. Иначе первый кадр отправил бы всё разом
+     и страница замерла бы почти на секунду. Рисуем в крошечный кадр, на экране ничего не видно */
+  async function prime(renderer, scene, camera, rest) {
+    const meshes = [], maps = new Set();
+    scene.traverse((o) => { if (o.isMesh) { meshes.push(o); [].concat(o.material).forEach((m) => Object.values(m).forEach((v) => { if (v && v.isTexture && v.image) maps.add(v); })); } });
+    for (const t of maps) { renderer.initTexture(t); await rest(); }
+    const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType }), was = meshes.map((o) => [o.layers.mask, o.frustumCulled]), size = 8;
+    for (let i = 0; i < meshes.length; i += size) {
+      meshes.forEach((o, k) => { o.layers.mask = k >= i && k < i + size ? 1 : 0; o.frustumCulled = false; });
+      renderer.shadowMap.needsUpdate = true;
+      renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null);
+      meshes.forEach((o, k) => { [o.layers.mask, o.frustumCulled] = was[k]; });
+      await rest();
+    }
+    rt.dispose(); renderer.shadowMap.needsUpdate = true;
+  }
+
   /* ------------------------------------------------------------------
      4. ФИНАЛЬНАЯ ОБРАБОТКА. Не загрузилась или не тянет компьютер —
         кадр рисуется обычным способом
      ------------------------------------------------------------------ */
   async function pipeline(renderer, scene, camera, { ao = {}, bloom = [0.28, 0.55, 1.05], grade = {} } = {}) {
     const plain = { render: () => renderer.render(scene, camera), setSize() {}, level: 0 };
-    if (small) return plain;
+    if (small) { // телефон не успевает за экраном — понемногу снижаем чёткость, но не ниже 0,7
+      let last = 0, sum = 0, n = 0;
+      plain.pace = (moving) => { // зовут на каждом кадре; считаем только кадры подряд, во время движения
+        const t = performance.now(), dt = t - last; last = t;
+        if (!moving || dt > 200) return;
+        sum += dt; n++;
+        if (n < 60) return;
+        const q = renderer.getPixelRatio();
+        if (sum / n > 21 && q > 0.7) renderer.setPixelRatio(Math.max(0.7, q - 0.15));
+        sum = n = 0;
+      };
+      return plain;
+    }
     let A;
     try {
       const get = (n) => import('three/addons/' + n + '.js');
@@ -222,5 +300,5 @@ window.STO_REAL3D = function (T, small) {
     return self;
   }
 
-  return { noise, fbm, rnd, canvas, texture, concrete, concreteBump, wear, floor, blockWall, treadBump, film, warm, capture, pipeline, grey };
+  return { noise, fbm, rnd, canvas, texture, concrete, concreteBump, wear, floor, blockWall, treadBump, film, warm, prime, batch, capture, pipeline, grey };
 };
