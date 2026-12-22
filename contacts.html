@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Запис і контакти: [НАЗВА], [МІСТО]</title>
+  <meta name="description" content="Запис до автосервісу [НАЗВА], [МІСТО]: виберіть роботи, день і час. Адреса, телефон і години роботи.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    document.documentElement.classList.add('js');
+    // Язык: украинский, пока посетитель сам не выбрал русский
+    (function (d) {
+      var q = /[?&]lang=(ru|uk)\b/.exec(location.search), lang = q && q[1];
+      try { if (lang) localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch (e) {}
+      if (lang === 'ru') { d.lang = 'ru'; d.classList.add('lang-wait'); setTimeout(function () { d.classList.remove('lang-wait'); }, 3000); }
+    })(document.documentElement);
+    try {
+      if (sessionStorage.getItem('curtain') === '1') document.documentElement.classList.add('curtain-in');
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Importmap стоит до всех скриптов: contacts3d.js берёт отсюда адрес Three.js -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body data-page="contacts">
+
+  <a class="skip-link" href="#booking">До форми запису</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ ЗАГОЛОВОК И КОНТАКТЫ ============ -->
+    <section class="contact-intro">
+      <div class="wrap contact-intro__grid">
+        <h1 class="page-title page-title--two">Запис і&nbsp;контакти</h1>
+        <address class="contact-intro__facts">
+          <a class="contact-intro__phone" data-site-phone href="#">[ТЕЛЕФОН]</a>
+          <p><a href="#map"><span data-site="city">[МІСТО]</span>, <span data-site="address">[АДРЕСА]</span></a></p>
+          <div data-site-hours></div>
+        </address>
+      </div>
+    </section>
+
+    <!-- ============ ЗАПИСЬ: слева форма, справа 3D-ключ с биркой ============ -->
+    <form class="book" id="booking" tabindex="-1" novalidate aria-label="Запис до сервісу">
+      <div class="book__fields">
+
+        <fieldset class="book__block">
+          <legend>Що потрібно зробити</legend>
+          <!-- Работы из сметы (страница «Цены») -->
+          <div class="book-estimate" id="book-estimate" hidden>
+            <ul id="book-works"></ul>
+            <p class="book-estimate__total"><span>Робота, попередньо</span><strong id="book-total"></strong></p>
+            <div class="book-estimate__actions">
+              <a class="text-link" href="prices.html">Змінити кошторис</a>
+              <button type="button" class="text-link" id="book-drop">Записатися без кошторису</button>
+            </div>
+          </div>
+          <div class="cars cars--wrap" id="book-services"></div>
+          <p class="book__hint" id="book-services-hint">Можна вибрати кілька. Якщо не знаєте, що зламалося, нічого не позначайте: почнемо з огляду.</p>
+        </fieldset>
+
+        <fieldset class="book__block">
+          <legend>Машина</legend>
+          <div class="cars" id="book-cars"></div>
+          <div class="field">
+            <label for="f-model">Марка, модель і рік</label>
+            <input id="f-model" name="model" type="text" maxlength="60" autocomplete="off" placeholder="Наприклад, Skoda Octavia 2016">
+          </div>
+        </fieldset>
+
+        <fieldset class="book__block" id="book-when" aria-describedby="e-day">
+          <legend>Коли зручно</legend>
+          <div class="calendar">
+            <div class="calendar__week" aria-hidden="true"><span>пн</span><span>вт</span><span>ср</span><span>чт</span><span>пт</span><span>сб</span><span>нд</span></div>
+            <div class="calendar__days" id="book-days"></div>
+          </div>
+          <p class="field__error" id="e-day" hidden></p>
+          <div class="cars cars--times" id="book-times" role="radiogroup" aria-label="Час" hidden></div>
+          <p class="book__hint">Це бажаний час. Майстер передзвонить і підтвердить запис.</p>
+        </fieldset>
+
+        <fieldset class="book__block">
+          <legend>Як з вами зв’язатися</legend>
+          <div class="book__pair">
+            <div class="field">
+              <label for="f-name">Ім’я</label>
+              <input id="f-name" name="name" type="text" maxlength="40" autocomplete="given-name" aria-describedby="e-name">
+              <p class="field__error" id="e-name" hidden></p>
+            </div>
+            <div class="field">
+              <label for="f-phone">Телефон</label>
+              <input id="f-phone" name="phone" type="tel" maxlength="24" inputmode="tel" autocomplete="tel" aria-describedby="e-phone">
+              <p class="field__error" id="e-phone" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-note">Коментар, якщо потрібен</label>
+            <textarea id="f-note" name="note" rows="3" maxlength="500" placeholder="Що відбувається з машиною?"></textarea>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="book__stage" id="tag-stage" aria-hidden="true">
+        <canvas id="tag-scene"></canvas>
+      </div>
+
+      <div class="book__submit">
+        <button class="btn" type="submit" id="book-send">Записатися</button>
+        <p class="book__hint" id="book-how" hidden>Відкриється Telegram із готовим текстом заявки. Залишиться натиснути «Надіслати».</p>
+        <p class="book__hint">Ім’я, телефон і дані про машину потрібні, щоб підтвердити запис. <a class="inline-link" href="privacy.html">Як ми з ними поводимося</a></p>
+        <p class="demo-note" data-demo id="book-demo"></p>
+        <div class="book-result" id="book-result" tabindex="-1" role="status" hidden>
+          <h2 id="result-title"></h2>
+          <p id="result-text"></p>
+          <pre id="result-message"></pre>
+          <div class="book-result__actions">
+            <a class="btn btn--dark" id="result-telegram" target="_blank" rel="noopener" hidden>Відкрити Telegram</a>
+            <button class="btn btn--dark" type="button" id="result-copy">Скопіювати текст</button>
+            <a class="cta__phone" data-site-phone href="#">[ТЕЛЕФОН]</a>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- ============ КАРТА ============ -->
+    <section class="map section" id="map" tabindex="-1" aria-labelledby="map-title">
+      <div class="wrap">
+        <div class="section__head" data-animate="fade-up">
+          <h2 class="section__title" id="map-title">Як нас знайти</h2>
+          <a class="text-link" id="map-route" target="_blank" rel="noopener" hidden>Прокласти маршрут</a>
+        </div>
+        <!-- Карту вставляет js/contacts.js, когда в js/common.js указан адрес -->
+        <div class="map__frame" id="map-frame"><p>Тут з’явиться мапа, коли в js/common.js буде вказано місто й адресу.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+  <script src="js/ru.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/prices-data.js"></script>
+  <script src="js/contacts3d.js"></script>
+  <script src="js/contacts.js"></script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>[НАЗВА]: автосервіс, [МІСТО]</title>
+  <meta name="description" content="Автосервіс [НАЗВА], [МІСТО]: діагностика, гальма, підвіска, двигун, шиномонтаж. Запис онлайн і телефоном.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Ранний скрипт: класс js и шторка до первой отрисовки, чтобы страница не мигала -->
+  <script>
+    document.documentElement.classList.add('js');
+    // Язык: украинский, пока посетитель сам не выбрал русский
+    (function (d) {
+      var q = /[?&]lang=(ru|uk)\b/.exec(location.search), lang = q && q[1];
+      try { if (lang) localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch (e) {}
+      if (lang === 'ru') { d.lang = 'ru'; d.classList.add('lang-wait'); setTimeout(function () { d.classList.remove('lang-wait'); }, 3000); }
+    })(document.documentElement);
+    try {
+      if (sessionStorage.getItem('curtain') === '1') document.documentElement.classList.add('curtain-in');
+    } catch (e) {}
+  </script>
+
+  <!-- Шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Importmap стоит до всех скриптов: hero3d.js берёт отсюда адрес Three.js -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+</head>
+<body data-page="index">
+
+  <a class="skip-link" href="#main">До змісту</a>
+
+  <!-- Шапку и мобильное меню сюда вставляет js/common.js -->
+  <header class="site-header" data-site-header></header>
+
+  <!-- ============ 3D-ИСТОРИЯ РЕМОНТА ============ -->
+  <section class="story" id="story" aria-label="Як відбувається ремонт">
+    <canvas class="story__canvas" id="scene" aria-hidden="true"></canvas>
+    <div class="story__shade" aria-hidden="true"></div>
+
+    <!-- Линии выносок рисуются скриптом -->
+    <svg class="story__lines" id="callout-lines" aria-hidden="true"></svg>
+
+    <!-- Метки диагностики: data-dx / data-dy — сдвиг подписи от точки, px -->
+    <div class="callouts" aria-hidden="true">
+      <div class="callout callout--scan callout--bad" data-group="scan" data-anchor="brake" data-dx="70" data-dy="120">Гальма: знос 70%</div>
+      <div class="callout callout--scan callout--bad" data-group="scan" data-anchor="oil" data-dx="90" data-dy="-150">Олива: заміна</div>
+      <div class="callout callout--scan" data-group="scan" data-anchor="susp" data-dx="-130" data-dy="-190">Підвіска: ОК</div>
+
+      <!-- Подписи разбора -->
+      <div class="callout" data-group="parts" data-anchor="cover" data-dx="110" data-dy="-20">Кришка клапанів</div>
+      <div class="callout" data-group="parts" data-anchor="head" data-dx="-150" data-dy="-30" data-desktop>Головка блока</div>
+      <div class="callout" data-group="parts" data-anchor="pistons" data-dx="-190" data-dy="-6">Поршні</div>
+      <div class="callout" data-group="parts" data-anchor="radiator" data-dx="36" data-dy="-105" data-desktop>Радіатор</div>
+      <div class="callout" data-group="parts" data-anchor="belt" data-dx="80" data-dy="150" data-desktop>Привідний ремінь</div>
+      <div class="callout" data-group="parts" data-anchor="disc" data-dx="-60" data-dy="150">Гальмівний диск</div>
+    </div>
+
+    <!-- Тексты этапов -->
+    <div class="stages">
+      <article class="stage" data-stage="1">
+        <h1 class="stage__title">Заїжджайте</h1>
+        <p class="stage__text">Автосервіс <span data-site="name">[НАЗВА]</span>, <span data-site="city">[МІСТО]</span>. Ставте машину на підйомник, далі працюємо ми.</p>
+      </article>
+      <article class="stage" data-stage="2">
+        <h2 class="stage__title">Діагностика</h2>
+        <p class="stage__text">Перевіряємо машину згори донизу й показуємо, що зношене, а що ще послужить.</p>
+      </article>
+      <article class="stage" data-stage="3">
+        <h2 class="stage__title">Підйом</h2>
+        <p class="stage__text">Піднімаємо машину, щоб оглянути гальма, підвіску й днище.</p>
+      </article>
+      <article class="stage" data-stage="4">
+        <h2 class="stage__title">Розбирання</h2>
+        <p class="stage__text">Знімаємо колеса, відкриваємо капот і розкладаємо вузли на деталі.</p>
+      </article>
+      <article class="stage" data-stage="5">
+        <h2 class="stage__title">Ремонт</h2>
+        <p class="stage__text">Зношені деталі йдуть, на їхнє місце стають нові.</p>
+      </article>
+      <article class="stage" data-stage="6">
+        <h2 class="stage__title">Складання</h2>
+        <p class="stage__text">Ставимо все на місце й опускаємо машину на підлогу.</p>
+      </article>
+      <article class="stage stage--final" data-stage="7">
+        <p class="stage__done">Готово</p>
+        <h2 class="stage__title" data-site="name">[НАЗВА]</h2>
+        <a class="btn" href="contacts.html">Записатися на ремонт</a>
+      </article>
+    </div>
+
+    <!-- Шкала этапов: клик переносит к нужному месту истории -->
+    <nav class="rail" aria-label="Етапи ремонту">
+      <span class="rail__fill" aria-hidden="true"></span>
+      <button type="button" data-goto="0"><span>Заїжджайте</span></button>
+      <button type="button" data-goto="0.2"><span>Діагностика</span></button>
+      <button type="button" data-goto="0.375"><span>Підйом</span></button>
+      <button type="button" data-goto="0.525"><span>Розбирання</span></button>
+      <button type="button" data-goto="0.64"><span>Ремонт</span></button>
+      <button type="button" data-goto="0.8"><span>Складання</span></button>
+      <button type="button" data-goto="1"><span>Готово</span></button>
+    </nav>
+
+    <a class="story__skip" href="#main">Пропустити історію</a>
+    <div class="story__loader" aria-hidden="true"></div>
+  </section>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ ЦИФРЫ ============ -->
+    <!-- Значения меняются в js/common.js, объект SITE.stats -->
+    <section class="stats section" aria-label="Автосервіс у цифрах">
+      <div class="wrap">
+        <dl class="stats__grid">
+          <div class="stat stat--wide" data-animate="fade-up">
+            <dt>машин відремонтовано</dt>
+            <dd data-count="cars">0</dd>
+          </div>
+          <div class="stat" data-animate="fade-up">
+            <dt>років роботи</dt>
+            <dd data-count="years">0</dd>
+          </div>
+          <div class="stat" data-animate="fade-up">
+            <dt>майстрів у зміні</dt>
+            <dd data-count="masters">0</dd>
+          </div>
+        </dl>
+        <p class="demo-note" data-demo>Демо-цифри. Замініть їх у js/common.js.</p>
+      </div>
+    </section>
+
+    <!-- ============ УСЛУГИ ============ -->
+    <section class="services section" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="section__head" data-animate="fade-up">
+          <h2 class="section__title" id="services-title">З чим приїжджають найчастіше</h2>
+          <a class="text-link" href="services.html">Усі послуги</a>
+        </div>
+
+        <ul class="services__grid">
+          <li data-animate="fade-up">
+            <a class="service" href="services.html#diagnostics">
+              <svg viewBox="0 0 160 120" aria-hidden="true">
+                <rect x="34" y="22" width="92" height="60" rx="4"/><path d="M44 54h16l7-18 12 34 9-24 5 8h23"/><path d="M80 82v12M58 104h44M80 94c-10 0-14 4-14 10M80 94c10 0 14 4 14 10"/>
+                <path class="dim" d="M34 12h92M34 8v8M126 8v8"/>
+              </svg>
+              <h3>Діагностика</h3>
+              <p>Помилки електроніки, ходова, двигун. На руки віддаємо перелік робіт.</p>
+            </a>
+          </li>
+          <li data-animate="fade-up">
+            <a class="service" href="services.html#maintenance">
+              <svg viewBox="0 0 160 120" aria-hidden="true">
+                <path d="M44 32h56v10H44zM48 42h48v42c0 10-7 16-16 16H64c-9 0-16-6-16-16zM62 32v-9h20v9M62 27h20M48 54h48M48 74h48"/><path d="M122 56c8 11 13 18 13 25a13 13 0 0 1-26 0c0-7 5-14 13-25z"/>
+                <path class="dim" d="M44 112h56M44 108v8M100 108v8"/>
+              </svg>
+              <h3>Олива та фільтри</h3>
+              <p>Планове обслуговування за регламентом вашої моделі.</p>
+            </a>
+          </li>
+          <li data-animate="fade-up">
+            <a class="service" href="services.html#brakes">
+              <svg viewBox="0 0 160 120" aria-hidden="true">
+                <circle cx="76" cy="60" r="42"/><circle cx="76" cy="60" r="18"/><circle cx="76" cy="60" r="7"/><path d="M102 24c14 9 22 22 22 36s-8 27-22 36l-9-12c10-6 16-15 16-24s-6-18-16-24z"/>
+                <path class="dim" d="M34 112h84M34 108v8M118 108v8"/>
+              </svg>
+              <h3>Гальма</h3>
+              <p>Колодки, диски, супорти та прокачування системи.</p>
+            </a>
+          </li>
+          <li data-animate="fade-up">
+            <a class="service" href="services.html#suspension">
+              <svg viewBox="0 0 160 120" aria-hidden="true">
+                <path d="M80 8v16M62 24h36M62 24l36 10-36 10 36 10-36 10 36 10M62 74h36M72 74v28h16V74"/><circle cx="80" cy="108" r="6"/>
+                <path class="dim" d="M118 24v50M114 24h8M114 74h8"/>
+              </svg>
+              <h3>Підвіска</h3>
+              <p>Амортизатори, важелі, сайлентблоки, стійки й опори.</p>
+            </a>
+          </li>
+          <li data-animate="fade-up">
+            <a class="service" href="services.html#engine">
+              <svg viewBox="0 0 160 120" aria-hidden="true">
+                <path d="M54 14h52v36H54zM54 22h52M54 29h52"/><circle cx="80" cy="42" r="5"/><path d="M75 46l-6 44M85 46l6 44"/><circle cx="80" cy="98" r="14"/><circle cx="80" cy="98" r="7"/>
+                <path class="dim" d="M54 6h52M54 2v8M106 2v8"/>
+              </svg>
+              <h3>Двигун</h3>
+              <p>Ремені й ланцюги, прокладки, поршнева група.</p>
+            </a>
+          </li>
+          <li data-animate="fade-up">
+            <a class="service" href="services.html#tires">
+              <svg viewBox="0 0 160 120" aria-hidden="true">
+                <circle cx="80" cy="60" r="46"/><circle cx="80" cy="60" r="30"/><circle cx="80" cy="60" r="7"/><path d="M80 53V30M86.700 57.800l21.900-7.100M84.100 65.700l13.500 18.600M75.900 65.700L62.400 84.300M73.300 57.800l-21.900-7.100"/>
+                <path class="dim" d="M138 14v92M134 14h8M134 106h8"/>
+              </svg>
+              <h3>Шиномонтаж</h3>
+              <p>Сезонна заміна, балансування та ремонт проколів.</p>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ ОТЗЫВЫ ============ -->
+    <section class="reviews section" aria-labelledby="reviews-title">
+      <div class="wrap section__head" data-animate="fade-up">
+        <h2 class="section__title" id="reviews-title">Що кажуть клієнти</h2>
+        <div class="reviews__nav">
+          <button type="button" class="icon-btn" data-reviews="-1" aria-label="Попередній відгук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="icon-btn" data-reviews="1" aria-label="Наступний відгук"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+
+      <!-- ВЫДУМАННЫЕ ПРИМЕРЫ. Карточки с data-demo исчезают, когда в js/common.js стоит demo: false.
+           Настоящий отзыв: замените текст, имя и машину, уберите data-demo и строку demo-note.
+           Без единого настоящего отзыва раздел не показывается совсем -->
+      <ul class="reviews__track" id="reviews-track" tabindex="0" aria-label="Відгуки, гортаються вбік">
+        <li class="review" data-demo>
+          <blockquote>Приїхала зі скреготом під час гальмування. Показали старі колодки й диск, пояснили, чому міняти треба і те, і те. Тепер гальмує тихо й рівно.</blockquote>
+          <div>
+            <p class="review__who">Ірина<span>Skoda Octavia</span></p>
+            <p class="demo-note">Приклад, не справжній відгук</p>
+          </div>
+        </li>
+        <li class="review" data-demo>
+          <blockquote>Горів Check Engine, думав, що справа в моторі. Виявився датчик. Замінили його, решту чіпати не стали.</blockquote>
+          <div>
+            <p class="review__who">Сергій<span>Volkswagen Golf</span></p>
+            <p class="demo-note">Приклад, не справжній відгук</p>
+          </div>
+        </li>
+        <li class="review" data-demo>
+          <blockquote>Стукало на кожній вибоїні. Знайшли зношену стійку стабілізатора, показали її на підйомнику. Забрала машину того ж дня.</blockquote>
+          <div>
+            <p class="review__who">Оксана<span>Renault Duster</span></p>
+            <p class="demo-note">Приклад, не справжній відгук</p>
+          </div>
+        </li>
+        <li class="review" data-demo>
+          <blockquote>Міняли ремінь ГРМ із роликами. Суму назвали після огляду, вона не змінилася. Старі деталі віддали.</blockquote>
+          <div>
+            <p class="review__who">Дмитро<span>Ford Focus</span></p>
+            <p class="demo-note">Приклад, не справжній відгук</p>
+          </div>
+        </li>
+        <li class="review" data-demo>
+          <blockquote>Записався на сайті, приїхав на свій час і не чекав у черзі. Колеса відбалансували, тиск перевірили.</blockquote>
+          <div>
+            <p class="review__who">Тарас<span>Toyota Corolla</span></p>
+            <p class="demo-note">Приклад, не справжній відгук</p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ============ ПРИЗЫВ ============ -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta__inner">
+        <h2 class="cta__title" id="cta-title" data-animate="fade-up">Запишіться онлайн</h2>
+        <div class="cta__side" data-animate="fade-up">
+          <p>Виберіть послугу та зручний час. Майстер передзвонить і підтвердить запис.</p>
+          <div class="cta__actions">
+            <a class="btn btn--dark" href="contacts.html">Вибрати час</a>
+            <a class="cta__phone" data-site-phone href="#">[ТЕЛЕФОН]</a>
+          </div>
+        </div>
+        <!-- Чертёж седана сбоку -->
+        <svg class="cta__drawing" viewBox="0 0 1000 330" aria-hidden="true">
+          <path d="M40 232C36 206 40 178 58 168L150 156C214 112 292 74 402 70C500 68 560 88 660 154L850 178C920 188 956 204 960 232L952 246H884A82 82 0 0 0 720 246H306A82 82 0 0 0 142 246H52Z"/>
+          <path d="M206 154C262 116 322 92 392 90V152ZM412 90C494 88 552 108 622 152H412ZM402 152V244M640 160C632 190 640 216 660 244"/>
+          <circle cx="224" cy="246" r="66"/><circle cx="224" cy="246" r="40"/><circle cx="802" cy="246" r="66"/><circle cx="802" cy="246" r="40"/>
+          <path class="dim" d="M224 246V326M802 246V326M224 322H802M218 316l12 12M796 316l12 12M10 312H990"/>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- Подвал сюда вставляет js/common.js -->
+  <footer class="site-footer" data-site-footer></footer>
+
+  <!-- Обычные скрипты, не type="module": модули из файлов браузер блокирует при открытии двойным кликом -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+  <script src="js/ru.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/real3d.js"></script>
+  <script src="js/car-model.js"></script>
+  <script src="js/hero3d.js"></script>
+</body>
+</html>

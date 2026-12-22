@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Персональні дані: [НАЗВА], [МІСТО]</title>
+  <meta name="description" content="Які дані збирає сайт автосервісу [НАЗВА], навіщо вони потрібні, кому передаються і як попросити їх видалити.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    document.documentElement.classList.add('js');
+    // Язык: украинский, пока посетитель сам не выбрал русский
+    (function (d) {
+      var q = /[?&]lang=(ru|uk)\b/.exec(location.search), lang = q && q[1];
+      try { if (lang) localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch (e) {}
+      if (lang === 'ru') { d.lang = 'ru'; d.classList.add('lang-wait'); setTimeout(function () { d.classList.remove('lang-wait'); }, 3000); }
+    })(document.documentElement);
+    try {
+      if (sessionStorage.getItem('curtain') === '1') document.documentElement.classList.add('curtain-in');
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="privacy">
+
+  <a class="skip-link" href="#main">До змісту</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main" tabindex="-1">
+    <article class="wrap legal">
+      <header class="legal__head">
+        <h1 class="page-title">Персональні дані</h1>
+        <div>
+          <p>Коротко: ми просимо ім’я та телефон, щоб підтвердити запис. Не використовуємо їх для реклами й видаляємо на ваше прохання.</p>
+          <p class="legal__date">Діє з <span data-site="legal.updated"></span></p>
+          <p class="demo-note" data-demo>Чернетка. Заповніть розділ legal у js/common.js і покажіть текст юристу.</p>
+        </div>
+      </header>
+
+      <!-- Абзацы с data-booking показываются по способу отправки заявок из js/common.js -->
+      <div class="legal__body">
+        <section aria-labelledby="who">
+          <h2 id="who">Хто відповідає за дані</h2>
+          <div>
+            <p>Володілець персональних даних: <span data-site="legal.owner"></span>, автосервіс <span data-site="name"></span>.</p>
+            <p>Адреса: <span data-site="city"></span>, <span data-site="address"></span>. Телефон: <a data-site-phone href="#"></a>. Пошта: <a data-mail href="#"></a>.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="what">
+          <h2 id="what">Що ви нам повідомляєте</h2>
+          <div>
+            <p>Лише те, що ви самі вводите у форму запису:</p>
+            <ul>
+              <li>ім’я та телефон;</li>
+              <li>тип машини, марку, модель і рік;</li>
+              <li>потрібні роботи, бажаний день і час;</li>
+              <li>коментар, якщо ви його залишили.</li>
+            </ul>
+            <p>Обов’язкові ім’я, телефон і день. Не пишіть у коментарі зайвого: документи, адреса та дані картки для запису не потрібні.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="why">
+          <h2 id="why">Навіщо це потрібно</h2>
+          <div>
+            <p>Щоб передзвонити, підтвердити час і підготуватися до ремонту. Для реклами ми ці дані не використовуємо.</p>
+            <p>Підстава: ви самі просите записати вас на обслуговування. Це пункт 3 частини першої статті 11 Закону України «Про захист персональних даних», заходи перед укладенням правочину на вашу вимогу.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="where">
+          <h2 id="where">Куди потрапляє заявка</h2>
+          <div>
+            <p data-booking="telegram">Коли ви натискаєте «Записатися», сайт відкриває Telegram із готовим текстом заявки. Із цього моменту текст обробляє і Telegram за своїми правилами. Нам заявка надходить, лише якщо ви натиснете там «Надіслати», і разом із нею ми бачимо ваш профіль у Telegram.</p>
+            <p data-booking="telegram">Після надсилання повідомлення залишається в листуванні у вас і в нас.</p>
+            <p data-booking="endpoint">Заявка йде із сайту на наш сервер, а звідти майстрові, який приймає записи.</p>
+            <p data-booking="none">Зараз форма нікуди не надсилає дані. Вона збирає текст заявки на вашому екрані, а ви вирішуєте, чи копіювати його.</p>
+            <p>Ми не продаємо дані й не передаємо їх іншим компаніям, крім випадків, коли цього вимагає закон.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="keep">
+          <h2 id="keep">Скільки ми зберігаємо дані</h2>
+          <div>
+            <p>Заявки зберігаємо <span data-site="legal.keep"></span>, потім видаляємо. Документи про виконаний ремонт зберігаємо стільки, скільки вимагає закон.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="browser">
+          <h2 id="browser">Що залишається у браузері</h2>
+          <div>
+            <p>Якщо ви збираєте кошторис на сторінці «Ціни», браузер запам’ятовує тип машини й вибрані роботи. Вони зникнуть, коли ви закриєте вкладку. Ще одна тимчасова позначка потрібна для анімації переходу між сторінками.</p>
+            <p>Якщо ви змінили мову сайту, браузер запам’ятає ваш вибір до очищення даних.</p>
+            <p>Власних файлів cookie, лічильників відвідувань і рекламних міток на сайті немає.</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="others">
+          <h2 id="others">Чужі сервіси на сайті</h2>
+          <div>
+            <p>Щоб сторінки працювали, браузер завантажує файли з інших серверів. Вони бачать вашу IP-адресу та відомості про браузер:</p>
+            <ul>
+              <li>Google Fonts: шрифти;</li>
+              <li>jsDelivr: програмні бібліотеки для анімації;</li>
+              <li>Google Карти: мапа на сторінці контактів, якщо її показано. Google може зберігати при цьому свої cookie;</li>
+              <li><span data-site="legal.hosting"></span>: хостинг, на якому розміщено сайт.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="rights">
+          <h2 id="rights">Ваші права</h2>
+          <div>
+            <p>За статтею 8 закону ви можете:</p>
+            <ul>
+              <li>дізнатися, чи є в нас ваші дані, і отримати їх. Відповімо не пізніше ніж за 30 календарних днів;</li>
+              <li>дізнатися, звідки ми їх отримали, навіщо вони потрібні й кому передані;</li>
+              <li>заперечити проти обробки;</li>
+              <li>попросити виправити або видалити дані. Заявку видалимо й без пояснення причин;</li>
+              <li>відкликати згоду, якщо ви її давали.</li>
+            </ul>
+            <p>Напишіть на <a data-mail href="#"></a> або зателефонуйте: <a data-site-phone href="#"></a>. Щоб ми знайшли заявку, назвіть ім’я та телефон, які в ній указали.</p>
+            <p>Якщо ми не допомогли, можна поскаржитися <a href="https://ombudsman.gov.ua/" target="_blank" rel="noopener">Уповноваженому Верховної Ради України з прав людини</a> або звернутися до суду.</p>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+  <script src="js/ru.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>

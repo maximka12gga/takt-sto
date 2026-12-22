@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Роботи до і після: [НАЗВА], [МІСТО]</title>
+  <meta name="description" content="Як виглядають деталі до ремонту й після: гальма, фільтр, свічки, амортизатори, шини. Автосервіс [НАЗВА], [МІСТО].">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    document.documentElement.classList.add('js');
+    // Язык: украинский, пока посетитель сам не выбрал русский
+    (function (d) {
+      var q = /[?&]lang=(ru|uk)\b/.exec(location.search), lang = q && q[1];
+      try { if (lang) localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch (e) {}
+      if (lang === 'ru') { d.lang = 'ru'; d.classList.add('lang-wait'); setTimeout(function () { d.classList.remove('lang-wait'); }, 3000); }
+    })(document.documentElement);
+    try {
+      if (sessionStorage.getItem('curtain') === '1') document.documentElement.classList.add('curtain-in');
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Importmap стоит до всех скриптов: works3d.js берёт отсюда адрес Three.js -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body data-page="works">
+
+  <a class="skip-link" href="#main">До змісту</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ СРАВНЕНИЕ НА ВЕСЬ ЭКРАН ============ -->
+    <section class="cmp" id="cmp" aria-labelledby="cmp-title">
+      <div class="cmp__intro">
+        <h1 class="page-title" id="cmp-title">Роботи</h1>
+        <div>
+          <p class="cmp__lead">Так виглядають деталі до ремонту й після. <span class="cmp__hint">Потягніть лінію, щоб порівняти.</span></p>
+          <p class="demo-note cmp__demo" data-demo>Типові приклади на 3D-моделях. Свої фото впишіть у js/works-data.js.</p>
+        </div>
+      </div>
+
+      <div class="cmp__stage" id="cmp-stage">
+        <canvas id="cmp-scene" aria-hidden="true"></canvas>
+        <!-- Снимки, если они указаны в js/works-data.js -->
+        <div class="cmp__photos" id="cmp-photos" hidden><img id="photo-after" alt=""><img id="photo-before" alt=""></div>
+        <span class="cmp__label cmp__label--was" aria-hidden="true">До</span>
+        <span class="cmp__label cmp__label--now" aria-hidden="true">Після</span>
+        <input class="cmp__range" id="cmp-range" type="range" min="0" max="100" value="50" aria-label="Межа між «до» і «після»">
+        <div class="cmp__line" aria-hidden="true"><i><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></i></div>
+      </div>
+
+      <!-- Выбор примера строит js/works.js -->
+      <fieldset class="cmp__tabs" id="cmp-tabs"><legend class="visually-hidden">Приклад роботи</legend></fieldset>
+    </section>
+
+    <!-- ============ ЧТО БЫЛО И ЧТО СТАЛО ============ -->
+    <section class="cmp-text wrap" aria-live="polite" id="cmp-text">
+      <div><h2>Було</h2><p id="text-was"></p></div>
+      <div>
+        <h2>Стало</h2><p id="text-now"></p>
+        <p class="cmp-text__car" id="text-car" hidden></p>
+        <div class="cmp-text__foot">
+          <p><span id="text-work"></span><strong id="text-price"></strong></p>
+          <a class="btn" id="text-book" href="contacts.html">Записатися</a>
+        </div>
+      </div>
+    </section>
+    <noscript><p class="wrap">Щоб побачити приклади, увімкніть JavaScript або зателефонуйте нам.</p></noscript>
+
+    <!-- ============ ПРИЗЫВ ============ -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta__inner cta__inner--plain">
+        <h2 class="cta__title" id="cta-title" data-animate="fade-up">Схоже на вашу машину?</h2>
+        <div class="cta__side" data-animate="fade-up">
+          <p>Приїжджайте на огляд. Майстер покаже, що зношене, і скаже, що можна поки не міняти.</p>
+          <div class="cta__actions">
+            <a class="btn btn--dark" href="contacts.html">Вибрати час</a>
+            <a class="cta__phone" data-site-phone href="#">[ТЕЛЕФОН]</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+  <script src="js/ru.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/prices-data.js"></script>
+  <script src="js/works-data.js"></script>
+  <script src="js/works3d.js"></script>
+  <script src="js/works.js"></script>
+</body>
+</html>

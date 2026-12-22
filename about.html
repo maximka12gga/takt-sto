@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Про нас: [НАЗВА], [МІСТО]</title>
+  <meta name="description" content="Автосервіс [НАЗВА], [МІСТО]: приймання, діагностика, підйомник і шиномонтаж. Майстри, які займуться вашою машиною.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    document.documentElement.classList.add('js');
+    // Язык: украинский, пока посетитель сам не выбрал русский
+    (function (d) {
+      var q = /[?&]lang=(ru|uk)\b/.exec(location.search), lang = q && q[1];
+      try { if (lang) localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch (e) {}
+      if (lang === 'ru') { d.lang = 'ru'; d.classList.add('lang-wait'); setTimeout(function () { d.classList.remove('lang-wait'); }, 3000); }
+    })(document.documentElement);
+    try {
+      if (sessionStorage.getItem('curtain') === '1') document.documentElement.classList.add('curtain-in');
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Importmap стоит до всех скриптов: about3d.js берёт отсюда адрес Three.js -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+  </script>
+</head>
+<body data-page="about">
+
+  <a class="skip-link" href="#masters">До майстрів</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ ПРОГУЛКА ПО СЕРВИСУ ============
+         .tour__pin закреплён, пока прокрутка ведёт камеру (js/about3d.js) -->
+    <section class="tour" id="tour" aria-label="Прогулянка сервісом">
+      <div class="tour__pin">
+        <canvas class="tour__canvas" id="tour-scene" aria-hidden="true"></canvas>
+        <div class="tour__shade" aria-hidden="true"></div>
+        <div class="tour__stops">
+          <div class="tour__stop tour__stop--first">
+            <h1 class="page-title">Про нас</h1>
+            <p>Пройдіться сервісом від приймання до шиномонтажу. Тим самим шляхом піде ваша машина.</p>
+          </div>
+          <div class="tour__stop">
+            <h2>Приймання</h2>
+            <p>Тут ви розповідаєте, що відбувається з машиною. Майстер записує скарги, вішає бирку на ключ і каже, коли чекати дзвінка.</p>
+          </div>
+          <div class="tour__stop">
+            <h2>Діагностика</h2>
+            <p>Підключаємо сканер і перевіряємо вузли, на які він указав. Після цього зрозуміло, що лагодити, і можна рахувати кошторис.</p>
+          </div>
+          <div class="tour__stop">
+            <h2>Підйомник</h2>
+            <p>Гальма, підвіску й днище оглядаємо знизу. Якщо щось зношене, майстер покаже це на вашій машині.</p>
+          </div>
+          <div class="tour__stop">
+            <h2>Шиномонтаж</h2>
+            <p>Міняємо й балансуємо колеса. Тут же ремонтуємо проколи та перевіряємо тиск.</p>
+          </div>
+        </div>
+        <nav class="rail" aria-label="Місця в сервісі">
+          <span class="rail__fill" aria-hidden="true"></span>
+          <button type="button"><span>Увесь сервіс</span></button>
+          <button type="button"><span>Приймання</span></button>
+          <button type="button"><span>Діагностика</span></button>
+          <button type="button"><span>Підйомник</span></button>
+          <button type="button"><span>Шиномонтаж</span></button>
+        </nav>
+        <p class="demo-note tour__demo" data-demo>Майстерню намальовано для прикладу.</p>
+      </div>
+    </section>
+
+    <!-- ============ МАСТЕРА: карточки строит js/about.js из js/about-data.js ============ -->
+    <section class="masters section" id="masters" tabindex="-1" aria-labelledby="masters-title">
+      <div class="wrap">
+        <div class="section__head" data-animate="fade-up">
+          <h2 class="section__title" id="masters-title">Хто займеться вашою машиною</h2>
+          <p class="demo-note" data-demo>Імена вигадано. Справжні імена та фото впишіть у js/about-data.js.</p>
+        </div>
+        <ul class="masters__grid" id="masters-list"></ul>
+      </div>
+    </section>
+
+    <!-- ============ ИСТОРИЯ ============ -->
+    <section class="about-story section" id="story" aria-labelledby="story-title" hidden>
+      <div class="wrap about-story__grid">
+        <h2 class="section__title" id="story-title">З чого все почалося</h2>
+        <p id="story-text"></p>
+      </div>
+    </section>
+
+    <!-- Те же цифры, что на главной: js/common.js, объект SITE.stats -->
+    <section class="stats section" aria-label="Автосервіс у цифрах">
+      <div class="wrap">
+        <dl class="stats__grid">
+          <div class="stat stat--wide" data-animate="fade-up">
+            <dt>машин відремонтовано</dt>
+            <dd data-count="cars">0</dd>
+          </div>
+          <div class="stat" data-animate="fade-up">
+            <dt>років роботи</dt>
+            <dd data-count="years">0</dd>
+          </div>
+          <div class="stat" data-animate="fade-up">
+            <dt>майстрів у зміні</dt>
+            <dd data-count="masters">0</dd>
+          </div>
+        </dl>
+        <p class="demo-note" data-demo>Демо-цифри. Замініть їх у js/common.js.</p>
+      </div>
+    </section>
+
+    <!-- ============ ПРИЗЫВ ============ -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta__inner cta__inner--plain">
+        <h2 class="cta__title" id="cta-title" data-animate="fade-up">Приїжджайте познайомитися</h2>
+        <div class="cta__side" data-animate="fade-up">
+          <p>Почніть із діагностики або огляду. Запишіться на сайті або зателефонуйте.</p>
+          <div class="cta__actions">
+            <a class="btn btn--dark" href="contacts.html">Записатися</a>
+            <a class="cta__phone" data-site-phone href="#">[ТЕЛЕФОН]</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+  <script src="js/ru.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/about-data.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/real3d.js"></script>
+  <script src="js/car-model.js"></script>
+  <script src="js/car3d.js"></script>
+  <script src="js/about3d.js"></script>
+</body>
+</html>

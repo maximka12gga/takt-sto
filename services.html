@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Послуги: [НАЗВА], [МІСТО]</title>
+  <meta name="description" content="Послуги автосервісу [НАЗВА], [МІСТО]: діагностика, олива та фільтри, гальма, підвіска, двигун, шиномонтаж.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    document.documentElement.classList.add('js');
+    // Язык: украинский, пока посетитель сам не выбрал русский
+    (function (d) {
+      var q = /[?&]lang=(ru|uk)\b/.exec(location.search), lang = q && q[1];
+      try { if (lang) localStorage.setItem('lang', lang); else lang = localStorage.getItem('lang'); } catch (e) {}
+      if (lang === 'ru') { d.lang = 'ru'; d.classList.add('lang-wait'); setTimeout(function () { d.classList.remove('lang-wait'); }, 3000); }
+    })(document.documentElement);
+    try {
+      if (sessionStorage.getItem('curtain') === '1') document.documentElement.classList.add('curtain-in');
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Importmap стоит до всех скриптов: services3d.js берёт отсюда адрес Three.js -->
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body data-page="services">
+
+  <a class="skip-link" href="#main">До змісту</a>
+  <header class="site-header" data-site-header></header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ============ ЗАГОЛОВОК И ПОДБОР ПО СИМПТОМУ ============ -->
+    <section class="svc-intro">
+      <div class="wrap">
+        <h1 class="page-title">Послуги</h1>
+        <h2 class="svc-intro__ask">Що відбувається з машиною?</h2>
+        <ul class="symptoms">
+          <li><a href="#diagnostics"><span>Горить Check Engine</span><span>Діагностика</span></a></li>
+          <li><a href="#brakes"><span>Скрипить під час гальмування</span><span>Гальма</span></a></li>
+          <li><a href="#suspension"><span>Стукає на вибоїнах</span><span>Підвіска</span></a></li>
+          <li><a href="#tires"><span>Кермо б’є на швидкості</span><span>Шиномонтаж</span></a></li>
+          <li><a href="#diagnostics"><span>Мотор троїть</span><span>Діагностика</span></a></li>
+          <li><a href="#engine"><span>Зникає олива або антифриз</span><span>Двигун</span></a></li>
+          <li><a href="#suspension"><span>Машину розгойдує</span><span>Підвіска</span></a></li>
+          <li><a href="#maintenance"><span>Час міняти оливу</span><span>Олива та фільтри</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ УСЛУГИ: слева текст, справа закреплённая 3D-витрина ============ -->
+    <!-- .svc-pin закреплён, пока прокрутка ведёт анимацию (js/services3d.js) -->
+    <div class="svc-show" id="svc-show">
+    <div class="svc-pin">
+      <div class="svc-stage">
+        <canvas class="svc-stage__canvas" id="parts" aria-hidden="true"></canvas>
+        <svg class="story__lines" id="part-lines" aria-hidden="true"></svg>
+        <div class="callouts" aria-hidden="true">
+          <div class="callout" data-model="0" data-anchor="screen" data-dx="-90" data-dy="-120">Екран сканера</div>
+          <div class="callout" data-model="0" data-anchor="cable" data-dx="110" data-dy="60">Кабель</div>
+          <div class="callout" data-model="0" data-anchor="plug" data-dx="90" data-dy="90">Роз’єм OBD-II</div>
+          <div class="callout" data-model="1" data-anchor="can" data-dx="-110" data-dy="-40">Корпус</div>
+          <div class="callout" data-model="1" data-anchor="pleat" data-dx="110" data-dy="-60">Фільтрувальний елемент</div>
+          <div class="callout" data-model="1" data-anchor="seal" data-dx="-110" data-dy="70">Ущільнення</div>
+          <div class="callout" data-model="2" data-anchor="rotor" data-dx="60" data-dy="110">Гальмівний диск</div>
+          <div class="callout" data-model="2" data-anchor="pads" data-dx="120" data-dy="-190">Колодки</div>
+          <div class="callout" data-model="2" data-anchor="caliper" data-dx="-50" data-dy="-150">Супорт</div>
+          <div class="callout" data-model="3" data-anchor="mount" data-dx="110" data-dy="-20">Верхня опора</div>
+          <div class="callout" data-model="3" data-anchor="spring" data-dx="-120" data-dy="-20">Пружина</div>
+          <div class="callout" data-model="3" data-anchor="shock" data-dx="120" data-dy="40">Амортизатор</div>
+          <div class="callout" data-model="4" data-anchor="rings" data-dx="110" data-dy="-40">Поршневі кільця</div>
+          <div class="callout" data-model="4" data-anchor="piston" data-dx="-120" data-dy="-10">Поршень</div>
+          <div class="callout" data-model="4" data-anchor="rod" data-dx="120" data-dy="40">Шатун</div>
+          <div class="callout" data-model="5" data-anchor="tire" data-dx="-40" data-dy="-130">Шина</div>
+          <div class="callout" data-model="5" data-anchor="rim" data-dx="60" data-dy="140">Диск</div>
+          <div class="callout" data-model="5" data-anchor="bolts" data-dx="90" data-dy="-110">Болти</div>
+        </div>
+        <nav class="rail" aria-label="Перелік послуг">
+          <span class="rail__fill" aria-hidden="true"></span>
+          <button type="button" data-goto="diagnostics"><span>Діагностика</span></button>
+          <button type="button" data-goto="maintenance"><span>Олива та фільтри</span></button>
+          <button type="button" data-goto="brakes"><span>Гальма</span></button>
+          <button type="button" data-goto="suspension"><span>Підвіска</span></button>
+          <button type="button" data-goto="engine"><span>Двигун</span></button>
+          <button type="button" data-goto="tires"><span>Шиномонтаж</span></button>
+        </nav>
+      </div>
+
+      <div class="svc-list">
+        <section class="svc" id="diagnostics" tabindex="-1" aria-labelledby="diagnostics-title">
+          <h2 class="svc__title" id="diagnostics-title">Діагностика</h2>
+          <p class="svc__lead">Підключаємо сканер, читаємо помилки й оглядаємо вузли на підйомнику. Код помилки підказує, де шукати, а причину знаходить майстер.</p>
+          <div class="svc__lists">
+            <div>
+              <h3>Що робимо</h3>
+              <ul>
+              <li>Комп’ютерна діагностика електроніки</li>
+              <li>Перевірка ходової на підйомнику</li>
+              <li>Акумулятор, генератор і стартер</li>
+              <li>Огляд машини перед купівлею</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Час приїхати, якщо</h3>
+              <ul>
+              <li>Горить лампа на панелі приладів</li>
+              <li>Мотор троїть або погано заводиться</li>
+              <li>Купуєте вживану машину</li>
+              </ul>
+            </div>
+          </div>
+          <div class="svc__actions">
+            <a class="btn" href="contacts.html?service=diagnostics">Записатися</a>
+            <a class="text-link" href="prices.html#diagnostics">Ціни</a>
+          </div>
+        </section>
+
+        <section class="svc" id="maintenance" tabindex="-1" aria-labelledby="maintenance-title">
+          <h2 class="svc__title" id="maintenance-title">Олива та фільтри</h2>
+          <p class="svc__lead">Планове обслуговування за регламентом вашої моделі. Оливу та фільтри підбираємо за допусками виробника.</p>
+          <div class="svc__lists">
+            <div>
+              <h3>Що робимо</h3>
+              <ul>
+              <li>Олива у двигуні та коробці</li>
+              <li>Оливний, повітряний, салонний і паливний фільтри</li>
+              <li>Антифриз і гальмівна рідина</li>
+              <li>Свічки запалювання</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Час приїхати, якщо</h3>
+              <ul>
+              <li>Настав строк за пробігом або за часом</li>
+              <li>Не знаєте, коли оливу міняли востаннє</li>
+              <li>Їздите переважно містом, короткими поїздками</li>
+              </ul>
+            </div>
+          </div>
+          <div class="svc__actions">
+            <a class="btn" href="contacts.html?service=maintenance">Записатися</a>
+            <a class="text-link" href="prices.html#maintenance">Ціни</a>
+          </div>
+        </section>
+
+        <section class="svc" id="brakes" tabindex="-1" aria-labelledby="brakes-title">
+          <h2 class="svc__title" id="brakes-title">Гальма</h2>
+          <p class="svc__lead">Вимірюємо залишок колодок і дисків, перевіряємо супорти й шланги. Міняємо лише те, що дійшло до межі.</p>
+          <div class="svc__lists">
+            <div>
+              <h3>Що робимо</h3>
+              <ul>
+              <li>Колодки й гальмівні диски</li>
+              <li>Ремонт і заміна супортів</li>
+              <li>Шланги, трубки та прокачування системи</li>
+              <li>Стоянкове гальмо</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Час приїхати, якщо</h3>
+              <ul>
+              <li>Скрип або скрегіт під час гальмування</li>
+              <li>Педаль стала м’якою або провалюється</li>
+              <li>Машину веде вбік, коли гальмуєте</li>
+              </ul>
+            </div>
+          </div>
+          <div class="svc__actions">
+            <a class="btn" href="contacts.html?service=brakes">Записатися</a>
+            <a class="text-link" href="prices.html#brakes">Ціни</a>
+          </div>
+        </section>
+
+        <section class="svc" id="suspension" tabindex="-1" aria-labelledby="suspension-title">
+          <h2 class="svc__title" id="suspension-title">Підвіска</h2>
+          <p class="svc__lead">Знаходимо джерело стуку на підйомнику й міняємо зношену деталь, а не все підряд.</p>
+          <div class="svc__lists">
+            <div>
+              <h3>Що робимо</h3>
+              <ul>
+              <li>Амортизатори та пружини</li>
+              <li>Важелі, сайлентблоки та кульові опори</li>
+              <li>Стійки та втулки стабілізатора</li>
+              <li>Маточинні підшипники</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Час приїхати, якщо</h3>
+              <ul>
+              <li>Стукає на вибоїнах</li>
+              <li>Кузов розгойдується після нерівностей</li>
+              <li>Шини стираються нерівномірно</li>
+              </ul>
+            </div>
+          </div>
+          <div class="svc__actions">
+            <a class="btn" href="contacts.html?service=suspension">Записатися</a>
+            <a class="text-link" href="prices.html#suspension">Ціни</a>
+          </div>
+        </section>
+
+        <section class="svc" id="engine" tabindex="-1" aria-labelledby="engine-title">
+          <h2 class="svc__title" id="engine-title">Двигун</h2>
+          <p class="svc__lead">Від ременя ГРМ до поршневої групи. Спочатку вимірюємо компресію та шукаємо причину, потім вирішуємо, чи потрібне розбирання.</p>
+          <div class="svc__lists">
+            <div>
+              <h3>Що робимо</h3>
+              <ul>
+              <li>Ремінь або ланцюг ГРМ із роликами</li>
+              <li>Прокладки та сальники</li>
+              <li>Поршнева група</li>
+              <li>Насос, термостат і радіатор</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Час приїхати, якщо</h3>
+              <ul>
+              <li>Зникає олива або антифриз</li>
+              <li>З вихлопу йде сизий або густий білий дим</li>
+              <li>Настав строк заміни ременя ГРМ</li>
+              </ul>
+            </div>
+          </div>
+          <div class="svc__actions">
+            <a class="btn" href="contacts.html?service=engine">Записатися</a>
+            <a class="text-link" href="prices.html#engine">Ціни</a>
+          </div>
+        </section>
+
+        <section class="svc" id="tires" tabindex="-1" aria-labelledby="tires-title">
+          <h2 class="svc__title" id="tires-title">Шиномонтаж</h2>
+          <p class="svc__lead">Сезонна заміна, балансування та ремонт. Перед встановленням оглядаємо шини й диски.</p>
+          <div class="svc__lists">
+            <div>
+              <h3>Що робимо</h3>
+              <ul>
+              <li>Сезонна заміна шин</li>
+              <li>Балансування коліс</li>
+              <li>Ремонт проколів</li>
+              <li>Датчики тиску в шинах</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Час приїхати, якщо</h3>
+              <ul>
+              <li>Кермо б’є на швидкості</li>
+              <li>Колесо постійно спускає</li>
+              <li>Надворі стабільно нижче +7 °C, а стоїть літня гума</li>
+              </ul>
+            </div>
+          </div>
+          <div class="svc__actions">
+            <a class="btn" href="contacts.html?service=tires">Записатися</a>
+            <a class="text-link" href="prices.html#tires">Ціни</a>
+          </div>
+        </section>
+
+      </div>
+    </div>
+    </div>
+
+    <!-- ============ ПРИЗЫВ ============ -->
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="wrap cta__inner cta__inner--plain">
+        <h2 class="cta__title" id="cta-title" data-animate="fade-up">Не знайшли свою поломку?</h2>
+        <div class="cta__side" data-animate="fade-up">
+          <p>Опишіть, що відбувається з машиною. Майстер підкаже, з чого почати.</p>
+          <div class="cta__actions">
+            <a class="btn btn--dark" href="contacts.html">Написати майстрові</a>
+            <a class="cta__phone" data-site-phone href="#">[ТЕЛЕФОН]</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-site-footer></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+  <script src="js/ru.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/services3d.js"></script>
+</body>
+</html>
